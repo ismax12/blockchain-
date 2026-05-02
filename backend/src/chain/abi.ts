@@ -101,6 +101,29 @@ export const ANNOUNCEMENT_LOG_ABI = [
     ],
     outputs: [{ type: "uint256[]" }],
   },
+  {
+    type: "event",
+    name: "AnnouncementPublished",
+    inputs: [
+      { name: "id",          type: "uint256", indexed: true  },
+      { name: "author",      type: "address", indexed: true  },
+      { name: "groupId",     type: "bytes32", indexed: true  },
+      { name: "contentHash", type: "bytes32", indexed: false },
+      { name: "uri",         type: "string",  indexed: false },
+      { name: "category",    type: "bytes32", indexed: false },
+      { name: "timestamp",   type: "uint64",  indexed: false },
+    ],
+  },
+  {
+    type: "event",
+    name: "AnnouncementRevoked",
+    inputs: [
+      { name: "id",        type: "uint256", indexed: true  },
+      { name: "by",        type: "address", indexed: true  },
+      { name: "reason",    type: "string",  indexed: false },
+      { name: "timestamp", type: "uint64",  indexed: false },
+    ],
+  },
 ] as const;
 
 export const DOCUMENT_REGISTRY_ABI = [
@@ -148,6 +171,17 @@ export const DOCUMENT_REGISTRY_ABI = [
         { name: "registeredAt", type: "uint64"  },
       ],
     }],
+  },
+  {
+    type: "event",
+    name: "DocumentRegistered",
+    inputs: [
+      { name: "sha256Hash",   type: "bytes32", indexed: true  },
+      { name: "registeredBy", type: "address", indexed: true  },
+      { name: "title",        type: "string",  indexed: false },
+      { name: "uri",          type: "string",  indexed: false },
+      { name: "registeredAt", type: "uint64",  indexed: false },
+    ],
   },
 ] as const;
 

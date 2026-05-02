@@ -8,7 +8,7 @@ function num(name: string, fallback: number): number {
   if (raw === undefined || raw === "") return fallback;
   const n = Number(raw);
   if (!Number.isFinite(n)) {
-    throw new Error(`Invalid number for ${name}: ${raw}`);
+    throw new TypeError(`Invalid number for ${name}: ${raw}`);
   }
   return n;
 }
@@ -40,5 +40,14 @@ export const config = {
     AnnouncementLog: optAddress("ANNOUNCEMENT_LOG_ADDRESS"),
     DocumentRegistry: optAddress("DOCUMENT_REGISTRY_ADDRESS"),
     AcknowledgmentLog: optAddress("ACKNOWLEDGMENT_LOG_ADDRESS"),
+  },
+
+  // Optional LLM. When `provider` is empty the chat route uses a deterministic
+  // extractive fallback (no network call). The brief allows Claude / OpenAI /
+  // Ollama; we wire only Ollama here because the project chose local Ollama.
+  llm: {
+    provider: str("LLM_PROVIDER", "").toLowerCase(),     // "" | "ollama"
+    host: str("OLLAMA_HOST", "http://127.0.0.1:11434"),
+    model: str("OLLAMA_MODEL", "llama3.1:8b"),
   },
 } as const;

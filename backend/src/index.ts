@@ -16,6 +16,7 @@ import { mountVerifyRoutes } from "./routes/verify.js";
 import { mountAcknowledgmentRoutes } from "./routes/acknowledgments.js";
 import { mountChatRoutes } from "./routes/chat.js";
 import { errorHandler, notFound } from "./middleware/errorHandler.js";
+import { rebuildIndex } from "./rag/indexer.js";
 
 const app = express();
 
@@ -41,6 +42,11 @@ app.listen(config.port, () => {
   logger.info(`-> RPC ${config.rpcUrl} (chainId ${config.chainId})`);
   if (addresses) {
     logger.info(`-> contracts: ${Object.keys(addresses).join(", ")}`);
+    // Best-effort RAG index rebuild on boot. We don't await — we want the
+    // server to be responsive immediately, and a cold RPC shouldn't block it.
+    void rebuildIndex(addresses).catch((err) => {
+      logger.warn(`indexer: initial rebuild failed: ${(err as Error).message}`);
+    });
   } else {
     logger.warn("-> contracts: not loaded (will run, /api/health reports false)");
   }
