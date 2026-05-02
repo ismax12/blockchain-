@@ -10,6 +10,11 @@ import { logger } from "./services/logger.js";
 import { loadContractAddresses } from "./chain/contracts.js";
 import { buildHealthRouter } from "./routes/health.js";
 import { buildAuthRouter } from "./routes/auth.js";
+import { mountAnnouncementsRoutes } from "./routes/announcements.js";
+import { mountDocumentRoutes } from "./routes/documents.js";
+import { mountVerifyRoutes } from "./routes/verify.js";
+import { mountAcknowledgmentRoutes } from "./routes/acknowledgments.js";
+import { mountChatRoutes } from "./routes/chat.js";
 import { errorHandler, notFound } from "./middleware/errorHandler.js";
 
 const app = express();
@@ -21,6 +26,12 @@ const addresses = loadContractAddresses();
 
 app.use("/api/health", buildHealthRouter(addresses));
 app.use("/api/auth", buildAuthRouter(addresses));
+
+mountAnnouncementsRoutes(app, addresses);
+mountDocumentRoutes(app, addresses);
+mountVerifyRoutes(app, addresses);
+mountAcknowledgmentRoutes(app, addresses);
+mountChatRoutes(app);
 
 app.use(notFound);
 app.use(errorHandler);
