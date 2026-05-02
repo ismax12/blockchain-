@@ -9,6 +9,7 @@ import { config } from "./config.js";
 import { logger } from "./services/logger.js";
 import { loadContractAddresses } from "./chain/contracts.js";
 import { buildHealthRouter } from "./routes/health.js";
+import { buildAuthRouter } from "./routes/auth.js";
 import { errorHandler, notFound } from "./middleware/errorHandler.js";
 
 const app = express();
@@ -19,6 +20,7 @@ app.use(express.json({ limit: "1mb" }));
 const addresses = loadContractAddresses();
 
 app.use("/api/health", buildHealthRouter(addresses));
+app.use("/api/auth", buildAuthRouter(addresses));
 
 app.use(notFound);
 app.use(errorHandler);

@@ -1,69 +1,175 @@
 # Decentralised Academic Assistant
 
-> An immutable, intelligent academic communication platform combining blockchain, AI, and a Node.js backend.
+An immutable, intelligent academic communication platform combining blockchain, AI, and a Node.js backend.
+
+## Overview
+
+Decentralised Academic Assistant is a coursework project for the Blockchain module. It is designed to solve a common university problem: important academic information is scattered across many channels, difficult to verify, and easy to dispute later.
+
+The platform allows professors to publish official announcements and documents, students to acknowledge them with cryptographic signatures, and everyone to verify that important academic information has not been silently modified.
+
+An AI assistant sits on top of the system so students can ask natural-language questions such as:
+
+- "What is due this week?"
+- "When is the next exam?"
+- "Did the professor change the deadline?"
+- "Show me announcements for my group."
+
+The blockchain provides trust. The AI provides usability.
 
 ## The Problem
 
-University communication today is broken. Announcements are scattered across email, WhatsApp, Discord, Moodle, and printed boards. Students miss critical updates, then claim they "never received them." Professors have no provable record that an announcement was actually delivered or read. Administrative documents (deadlines, regulations, grade scales) can be silently edited after the fact, leaving no audit trail.
+University communication is often fragmented across email, WhatsApp, Discord, Moodle, classroom announcements, and printed boards.
 
-There is **no single source of truth**, and there is **no cryptographic proof** that information was published, received, or acknowledged.
+This creates several problems:
+
+- Students miss important updates.
+- Professors repeat the same information many times.
+- Announcements can be edited without a clear audit trail.
+- Students can claim they were never informed.
+- Documents such as deadlines, regulations, or grading rules may be difficult to verify.
+
+There is no single trusted source of truth, and there is no cryptographic proof that information was officially published or acknowledged.
 
 ## The Idea
 
-Build a platform where every official academic communication is:
+This project builds a platform where official academic communication is:
 
-- **Immutable** — once posted, an announcement cannot be silently edited or erased.
-- **Verifiable** — anyone can prove a document is authentic by checking its on-chain hash.
-- **Acknowledged** — students cryptographically sign that they have read each announcement, producing non-repudiable proof of awareness.
-- **Accessible** — instead of scrolling through endless feeds, students just *ask* a chatbot in plain language: *"What's due this week?"*, *"Did the professor change the exam date?"*, *"Show me announcements for Group B."*
+- **Immutable** — published announcements cannot be silently edited or deleted.
+- **Verifiable** — documents can be checked against their on-chain hash.
+- **Acknowledged** — students sign that they have read important announcements.
+- **Role-based** — students, professors, and admins have different permissions.
+- **Group-scoped** — announcements can target specific student groups.
+- **Accessible** — students can ask an AI assistant instead of searching through long feeds.
 
-Underneath the friendly chat interface, the system is reading directly from a blockchain. The AI agent translates natural-language questions into trusted, on-chain answers — filtered by who you are and which group you belong to.
+The goal is not to replace all university systems. The goal is to provide a trusted layer for important academic communication.
 
-## How It Works (in plain words)
+## How It Works
 
-1. **A professor publishes an announcement.** It is hashed and stored on-chain. The text and any attached PDF live off-chain, but their fingerprints are permanent.
-2. **Targeted students see it.** The contract knows which group each student belongs to, so a "Group A only" announcement never leaks to Group B.
-3. **Students acknowledge.** They sign a transaction confirming they have read the message. This signature is permanent proof — no more *"I never got the email."*
-4. **Students ask questions.** A conversational AI agent answers using a Retrieval-Augmented Generation pipeline, but only retrieves records the student is allowed to see.
-5. **Anyone can verify.** Drop a PDF onto the verification page — if its hash matches the on-chain record, it is genuine. Anyone can audit the chain.
+1. **A professor publishes an announcement**
 
-## Who It's For
+   The announcement content is hashed. The hash, author, group, timestamp, and metadata are recorded on-chain. The full text or attached file can be stored off-chain using an HTTPS or IPFS URI.
 
-- **Students** — get one calm chat interface instead of five noisy apps.
-- **Professors** — publish once, get cryptographic proof of delivery, stop chasing students.
-- **Administrators** — audit everything on-chain, manage roles, settle disputes with math instead of memory.
+2. **Students see only what they are allowed to see**
 
-## Why Blockchain
+   Each student belongs to a group. The system checks roles and group membership before showing announcements or returning AI answers.
 
-This is not blockchain for the sake of it. The properties that matter here — *no single party can rewrite history*, *signatures are tamper-evident*, *audit is public* — are exactly what a blockchain provides natively. A traditional database backed by a university would let that university quietly edit announcements after a complaint. The chain doesn't.
+3. **Students acknowledge announcements**
 
-## Why an AI Agent
+   When a student reads an important announcement, they sign an acknowledgment using their wallet. This creates a permanent proof that the student confirmed awareness of that announcement.
 
-A blockchain is a great ledger and a terrible UI. Students should not have to read raw transaction logs. The AI agent is the friendly face on top: it knows how to query the chain, respects who is asking, and answers in natural language.
+4. **The AI assistant answers questions**
 
-## Core Values
+   The AI uses a Retrieval-Augmented Generation pipeline. It retrieves only verified and permission-filtered announcements or documents, then answers the student's question in plain language.
 
-- **No central censor.** No university IT admin can rewrite a published announcement.
-- **No silent edits.** Every change is a new on-chain event with a timestamp.
-- **No "I didn't get it."** Acknowledgments are signed by the student's own wallet.
-- **No tech overhead for users.** Students chat. Professors click "publish." The chain is invisible.
+5. **Documents can be verified**
 
-## What This Project Is Not
+   A user can upload or drop a document into the verification page. The system calculates its hash and checks whether it matches a registered on-chain document.
 
-- Not a replacement for the university's grading system.
-- Not a public social network — it is permissioned, role-based, and group-scoped.
-- Not a token / cryptocurrency project — there is no coin, no speculation, no rewards.
+## Who It Is For
 
-## Glance at the Stack
+### Students
 
-- Smart contracts in Solidity (Hardhat + OpenZeppelin)
-- Node.js / Express backend with `viem` for chain access
-- A RAG pipeline calling a hosted LLM (Claude / OpenAI / Ollama)
-- A no-framework HTML/CSS/JS frontend
-- MetaMask as the only login
+Students get one simple interface where they can read announcements, ask questions, verify documents, and acknowledge important updates.
 
-For deep technical details — architecture, contracts, endpoints, data flow, testing, and deployment — see [TECHNICAL.md](TECHNICAL.md).
+### Professors
 
-## Status
+Professors can publish official announcements, upload documents, track acknowledgments, and reduce repeated questions.
 
-Coursework project for the Blockchain module. Not production software. Treat as an academic prototype.
+### Administrators
+
+Administrators can manage roles, assign groups, audit records, and resolve disputes using blockchain evidence.
+
+## Why Blockchain?
+
+This project uses blockchain because the problem requires trust, auditability, and tamper resistance.
+
+A traditional database can be modified by an administrator. A blockchain-based record cannot be silently rewritten after publication. Every important action leaves a timestamped and verifiable trace.
+
+Blockchain is used here for:
+
+- announcement hashes;
+- document hashes;
+- timestamps;
+- role-based access records;
+- student acknowledgments;
+- audit history.
+
+This is not a cryptocurrency project. There is no token, no payment system, and no speculation.
+
+## Why AI?
+
+A blockchain is useful for trust, but it is not user-friendly.
+
+Students should not have to read raw transaction logs or search manually through every announcement. The AI assistant provides a simple natural-language interface on top of the verified data.
+
+The AI does not replace the blockchain. It helps users understand and access the information stored or verified by the blockchain.
+
+## Core Features
+
+- Professor announcement publishing
+- On-chain announcement hash logging
+- Document hash registration and verification
+- Student acknowledgment using wallet signatures
+- Role management for admins, professors, and students
+- Group-based announcement visibility
+- AI chatbot using RAG
+- Student dashboard
+- Professor dashboard
+- Verification page
+- Node.js / Express API
+- Solidity smart contracts
+- Hardhat and viem tests
+
+## Tech Stack
+
+### Blockchain
+
+- Solidity
+- Hardhat
+- OpenZeppelin AccessControl
+- viem
+- MetaMask
+
+### Backend
+
+- Node.js
+- Express
+- TypeScript
+- REST API
+- Event indexing
+- Hashing utilities
+- RAG pipeline
+
+### AI
+
+- Retrieval-Augmented Generation
+- Hosted or local LLM support
+- OpenAI, Claude, or Ollama-compatible setup
+- Vector store for announcements and documents
+
+### Frontend
+
+- HTML
+- CSS
+- JavaScript
+- MetaMask wallet connection
+- Student interface
+- Professor interface
+- Document verification interface
+
+## Project Structure
+
+```text
+decentralised-academic-assistant/
+├── contracts/
+│   ├── contracts/
+│   ├── scripts/
+│   ├── test/
+│   └── hardhat.config.ts
+├── backend/
+│   └── src/
+├── frontend/
+├── docs/
+├── README.md
+└── TECHNICAL.md
