@@ -55,3 +55,10 @@ export async function sendContractTx(tx, fromAddress) {
     throw new Error((err && err.message) || "Transaction failed.");
   }
 }
+
+// keccak256(utf8 bytes of `text`) — used by the professor form to turn a
+// human-readable group/category name into the bytes32 the contracts expect.
+export async function keccakOf(text) {
+  const viem = await loadViem();
+  return viem.keccak256(viem.toBytes(text));
+}
