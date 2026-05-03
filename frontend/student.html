@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student dashboard · Decentralised Academic Assistant</title>
+    <link rel="stylesheet" href="assets/css/style.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <h1>Student dashboard</h1>
+      <p class="subtitle">Verified announcements, AI assistant, and on-chain acknowledgments.</p>
+      <nav class="topnav">
+        <a class="link" href="index.html">← Home</a>
+        <button id="logout-btn" class="link as-button">Log out</button>
+      </nav>
+    </header>
+
+    <main>
+      <!-- Shown when no session in localStorage -->
+      <section id="not-signed-in" class="card" hidden>
+        <h2>Please sign in first</h2>
+        <p>You need an active wallet session to view this page.</p>
+        <p><a class="primary as-link" href="index.html">Go to home and connect MetaMask →</a></p>
+      </section>
+
+      <div id="page-content" hidden>
+        <section class="card">
+          <h2>Your session</h2>
+          <dl class="kv">
+            <dt>Address</dt><dd id="addr"></dd>
+            <dt>Role</dt><dd id="role"></dd>
+            <dt>Group</dt><dd id="group"></dd>
+          </dl>
+          <p id="role-warning" class="status error" hidden></p>
+        </section>
+
+        <section class="card">
+          <h2>Ask the assistant</h2>
+          <p class="hint">
+            Answers are derived only from indexed on-chain announcements and
+            documents you are allowed to see. Press Ctrl/⌘+Enter to send.
+          </p>
+          <textarea id="chat-input" rows="3" placeholder="What is due this week?"></textarea>
+          <div class="row">
+            <button id="chat-submit" class="primary">Ask</button>
+          </div>
+          <div id="chat-output" class="chat-answer"></div>
+        </section>
+
+        <section class="card">
+          <h2>Announcements visible to you</h2>
+          <p id="feed-status" class="hint">Loading…</p>
+          <ul id="feed-list" class="feed-list"></ul>
+        </section>
+      </div>
+    </main>
+
+    <footer><small>Coursework project for the Blockchain module.</small></footer>
+
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/wallet.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script type="module" src="assets/js/student.js"></script>
+  </body>
+</html>
