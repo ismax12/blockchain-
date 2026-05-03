@@ -173,3 +173,72 @@ decentralised-academic-assistant/
 ├── docs/
 ├── README.md
 └── TECHNICAL.md
+```
+
+## Quick Start
+
+This is a four-process local stack: a Hardhat node, a deploy/seed step, the Express backend, and the static frontend. You will need **Node.js ≥ 20** and **MetaMask**.
+
+```bash
+# Terminal 1 — local blockchain
+cd contracts
+npm install
+npx hardhat node
+
+# Terminal 2 — deploy + seed (run once after the node is up)
+cd contracts
+npm run deploy:local
+npm run seed:local
+
+# Terminal 3 — backend (Express + viem + RAG)
+cd backend
+npm install
+cp .env.example .env          # adjust if needed; defaults work locally
+npm run dev                   # listens on http://localhost:3001
+
+# Terminal 4 — frontend (pure HTML/JS, no bundler)
+cd frontend
+npx serve .                   # then open http://localhost:3000
+# (alternative: just open frontend/index.html in your browser)
+```
+
+In MetaMask, add the local Hardhat network (`http://127.0.0.1:8545`, chainId `31337`) and import any of the seeded test accounts:
+
+| Role        | Hardhat account # | Private key (test only — public knowledge) |
+|-------------|------------------:|-------------------------------------------|
+| Admin       | 0                 | `0xac0974…ff80` |
+| Professor   | 1                 | `0x59c699…690d` |
+| Student A (GROUP_A) | 2         | `0x5de411…365a` |
+| Student B (GROUP_B) | 3         | `0x7c8521…07a6` |
+
+## Demo Flow
+
+A full guided 5–8 minute walkthrough lives in [docs/demo-script.md](docs/demo-script.md). At a glance:
+
+1. **Professor** signs in with MetaMask → publishes a Group-A announcement → registers a syllabus document.
+2. **Student A** (Group A) signs in → sees the announcement, asks the chatbot, and clicks *I've read this* (signs the SIWE-style message + sends `acknowledge()` via MetaMask).
+3. **Student B** (Group B) signs in → the Group-A announcement is **not visible** to them and the chatbot refuses to surface it. The broadcast announcement is.
+4. **Anyone** drops the syllabus PDF on the Verify page → hash matches → **✓ Verified**. Edit one byte → **✗ Not found**, demonstrating tamper-evidence.
+
+## Status
+
+| Brief deliverable | Status |
+|---|:--:|
+| 4 Solidity contracts | ✅ |
+| TypeScript + viem test suite | ✅ — 55 / 55 passing |
+| Express backend (6 mandatory endpoints) | ✅ |
+| RAG agent (indexer + retriever + extractive generator; optional Ollama) | ✅ |
+| Web frontend (landing + student + professor + verify) | ✅ |
+| Documentation | ✅ — see below |
+
+End-to-end smoke result (Phase 17): **26 / 26 PASS**, including a real on-chain `acknowledge()` transaction. Full report in [docs/smoke-test-report.md](docs/smoke-test-report.md).
+
+Optional bonuses (Hyperledger Besu, Telegram bot, voice, PDF parsing, analytics, Slither audit) are **not implemented**; their architectural plans live in [TECHNICAL.md §12](TECHNICAL.md).
+
+## Further Reading
+
+- [TECHNICAL.md](TECHNICAL.md) — full architecture, contract APIs, REST table, RAG pipeline, deployment, security notes.
+- [docs/architecture.md](docs/architecture.md) — text-art system diagram + the four contracts side-by-side.
+- [docs/demo-script.md](docs/demo-script.md) — step-by-step walkthrough for the recorded demo.
+- [docs/smoke-test-report.md](docs/smoke-test-report.md) — Phase 17 end-to-end test results.
+- [docs/submission-checklist.md](docs/submission-checklist.md) — brief-by-brief evidence map.

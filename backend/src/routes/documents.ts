@@ -4,11 +4,20 @@
 
 import type { Express } from "express";
 
+import { publicClient } from "../chain/client.js";
 import { DOCUMENT_REGISTRY_ABI } from "../chain/abi.js";
 import type { ContractAddresses } from "../chain/contracts.js";
 import { requireAuth } from "../middleware/auth.js";
 import { requireRole } from "../middleware/requireRole.js";
 import { sha256OfBase64 } from "../services/hash.js";
+
+interface DocumentOnChain {
+  sha256Hash: `0x${string}`;
+  registeredBy: `0x${string}`;
+  title: string;
+  uri: string;
+  registeredAt: bigint;
+}
 
 export function mountDocumentRoutes(
   app: Express,
@@ -68,4 +77,51 @@ export function mountDocumentRoutes(
       }
     }
   );
+
+  // ─────────────────────────────────────────────
+  // GET /api/document/:hash  (public — used by the verify page)
+  // ─────────────────────────────────────────────
+  app.get("/api/document/:hash", async (req, res, next) => {
+    try {
+      if (!addresses) {
+        res.status(503).json({ error: "Contracts not loaded" });
+        return;
+      }
+      const raw = String(req.params.hash);
+      if (!/^0x[0-9a-fA-F]{64}$/.test(raw)) {
+        res
+          .status(400)
+          .json({ error: "hash must be 0x… 32-byte hex" });
+        return;
+      }
+      const sha256Hash = raw as `0x${string}`;
+
+      // getByHash reverts UnknownDocument when the hash isn't registered;
+      // we treat the revert as "exists: false" (a clean negative answer is
+      // more useful to the frontend than a 5xx).
+      let doc: DocumentOnChain;
+      try {
+        doc = (await publicClient.readContract({
+          address: addresses.DocumentRegistry,
+          abi: DOCUMENT_REGISTRY_ABI,
+          functionName: "getByHash",
+          args: [sha256Hash],
+        })) as unknown as DocumentOnChain;
+      } catch {
+        res.json({ sha256Hash, exists: false });
+        return;
+      }
+
+      res.json({
+        sha256Hash,
+        exists: true,
+        title: doc.title,
+        uri: doc.uri,
+        registeredBy: doc.registeredBy,
+        registeredAt: Number(doc.registeredAt),
+      });
+    } catch (err) {
+      next(err);
+    }
+  });
 }

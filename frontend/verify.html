@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document verifier · Decentralised Academic Assistant</title>
+    <link rel="stylesheet" href="assets/css/style.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <h1>Document verifier</h1>
+      <p class="subtitle">
+        Drop a file. Your browser computes its SHA-256 and checks it against
+        the on-chain registry. No login required.
+      </p>
+      <nav class="topnav">
+        <a class="link" href="index.html">← Home</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="card">
+        <h2>Choose a file</h2>
+        <p class="hint">
+          Files never leave your machine — only the 32-byte SHA-256 hash is
+          sent to the backend, which performs an on-chain
+          <code>getByHash()</code> lookup.
+        </p>
+
+        <div id="dropzone" class="dropzone">
+          <p class="drop-title">Drag a file here, or pick one:</p>
+          <input type="file" id="file-input" />
+        </div>
+
+        <p id="hash-line" class="hash-line" hidden>
+          SHA-256: <code id="computed-hash"></code>
+        </p>
+      </section>
+
+      <section id="result-card" class="card" hidden>
+        <h2 id="result-title">Result</h2>
+        <p id="result-status" class="status"></p>
+        <dl id="result-meta" class="kv" hidden></dl>
+      </section>
+    </main>
+
+    <footer><small>Public verification — no login required.</small></footer>
+
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/verify.js"></script>
+  </body>
+</html>

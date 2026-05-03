@@ -350,6 +350,36 @@ code {
   margin-left: 0.5rem;
 }
 
+/* ─── Verify page dropzone ─────────────────────────────────────────── */
+.dropzone {
+  border: 2px dashed var(--border);
+  border-radius: 0.625rem;
+  padding: 2rem 1rem;
+  text-align: center;
+  background: var(--code);
+  transition: border-color 0.15s, background 0.15s;
+}
+.dropzone.dragging {
+  border-color: var(--accent);
+  background: #eef3ff;
+}
+.dropzone .drop-title {
+  margin: 0 0 0.75rem;
+  color: var(--muted);
+}
+.dropzone input[type="file"] {
+  font: inherit;
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+.hash-line {
+  margin-top: 1rem;
+  font-size: 0.9rem;
+  word-break: break-all;
+}
+
 /* Scrollable JSON dump used for tx-data previews. */
 .tx-output {
   margin-top: 0.5rem;
