@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Decentralised Academic Assistant</title>
+    <link rel="stylesheet" href="assets/css/style.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <h1>Decentralised Academic Assistant</h1>
+      <p class="subtitle">
+        Immutable announcements, verifiable documents, and a permission-aware AI assistant.
+      </p>
+    </header>
+
+    <main>
+      <section class="card auth-card">
+        <h2>Sign in with your wallet</h2>
+        <p class="hint">
+          We use Sign-In-With-Ethereum (EIP-4361). Your wallet just signs a
+          message — no transaction, no gas.
+        </p>
+
+        <div id="auth-disconnected">
+          <button id="connect-btn" class="primary">Connect MetaMask</button>
+        </div>
+
+        <div id="auth-connected" hidden>
+          <dl class="kv">
+            <dt>Address</dt>
+            <dd id="addr"></dd>
+            <dt>Role</dt>
+            <dd id="role"></dd>
+            <dt>Group</dt>
+            <dd id="group"></dd>
+            <dt>Session expires</dt>
+            <dd id="expires"></dd>
+          </dl>
+          <button id="logout-btn" class="secondary">Log out</button>
+        </div>
+
+        <p id="status" class="status"></p>
+      </section>
+
+      <section class="card backend-card">
+        <h2>Backend status</h2>
+        <dl class="kv">
+          <dt>API</dt>
+          <dd id="api-base">—</dd>
+          <dt>Health</dt>
+          <dd id="api-health">checking…</dd>
+          <dt>Indexed chunks</dt>
+          <dd id="api-rag">sign in to view</dd>
+        </dl>
+      </section>
+
+      <section class="card nav-card">
+        <h2>Navigate</h2>
+        <div class="nav-grid">
+          <a class="nav-item" href="student.html">
+            <h3>Student dashboard</h3>
+            <p>Chat, announcement feed, acknowledgments.</p>
+            <span class="pill">Phase 14</span>
+          </a>
+          <a class="nav-item" href="professor.html">
+            <h3>Professor dashboard</h3>
+            <p>Publish announcements, register documents, track acks.</p>
+            <span class="pill">Phase 15</span>
+          </a>
+          <a class="nav-item" href="verify.html">
+            <h3>Document verifier</h3>
+            <p>Drop a file to check its on-chain hash.</p>
+            <span class="pill">Phase 14</span>
+          </a>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <small>
+        Coursework project for the Blockchain module. Source-of-truth records
+        live on-chain; this UI is a thin client over the verified ledger.
+      </small>
+    </footer>
+
+    <script src="assets/js/api.js"></script>
+    <script src="assets/js/wallet.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script src="assets/js/main.js"></script>
+  </body>
+</html>
