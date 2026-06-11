@@ -9,12 +9,15 @@ import { config } from "./config.js";
 import { logger } from "./services/logger.js";
 import { loadContractAddresses } from "./chain/contracts.js";
 import { buildHealthRouter } from "./routes/health.js";
+import { buildConfigRouter } from "./routes/config.js";
 import { buildAuthRouter } from "./routes/auth.js";
 import { mountAnnouncementsRoutes } from "./routes/announcements.js";
 import { mountDocumentRoutes } from "./routes/documents.js";
 import { mountVerifyRoutes } from "./routes/verify.js";
 import { mountAcknowledgmentRoutes } from "./routes/acknowledgments.js";
+import { mountAnalyticsRoutes } from "./routes/analytics.js";
 import { mountChatRoutes } from "./routes/chat.js";
+import { buildTelegramLinkRouter } from "./routes/telegramLink.js";
 import { errorHandler, notFound } from "./middleware/errorHandler.js";
 import { rebuildIndex } from "./rag/indexer.js";
 
@@ -26,13 +29,16 @@ app.use(express.json({ limit: "1mb" }));
 const addresses = loadContractAddresses();
 
 app.use("/api/health", buildHealthRouter(addresses));
+app.use("/api/config", buildConfigRouter());
 app.use("/api/auth", buildAuthRouter(addresses));
+app.use("/api/telegram/link", buildTelegramLinkRouter(addresses));
 
 mountAnnouncementsRoutes(app, addresses);
 mountDocumentRoutes(app, addresses);
 mountVerifyRoutes(app, addresses);
 mountAcknowledgmentRoutes(app, addresses);
-mountChatRoutes(app);
+mountAnalyticsRoutes(app, addresses);
+mountChatRoutes(app, addresses);
 
 app.use(notFound);
 app.use(errorHandler);

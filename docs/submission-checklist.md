@@ -49,8 +49,9 @@ ask about, this points to the file(s) that prove it.
 
 | Required step | File | Status |
 |---|---|:--:|
-| Indexing | [`backend/src/rag/indexer.ts`](../backend/src/rag/indexer.ts) | ✅ — pulls announcements + document events, builds chunks |
-| Retrieval (with permission filter **before** scoring) | [`backend/src/rag/retriever.ts`](../backend/src/rag/retriever.ts) | ✅ |
+| Indexing | [`backend/src/rag/indexer.ts`](../backend/src/rag/indexer.ts) | ✅ — pulls announcements + document events, builds chunks, attempts embeddings |
+| Embeddings (Phase-19 upgrade) | [`backend/src/rag/embeddings.ts`](../backend/src/rag/embeddings.ts) | ✅ — Ollama `/api/embeddings` with nomic-embed-text prefix convention; cached health check; cosine similarity helper |
+| Retrieval (with permission filter **before** scoring) | [`backend/src/rag/retriever.ts`](../backend/src/rag/retriever.ts) | ✅ — vector cosine when embeddings reachable, keyword fallback otherwise |
 | Generation | [`backend/src/rag/generator.ts`](../backend/src/rag/generator.ts) | ✅ — deterministic extractive default, optional Ollama (`LLM_PROVIDER=ollama`) |
 | Permission-filtered output | [`backend/src/rag/retriever.ts`](../backend/src/rag/retriever.ts) (`isVisibleTo`) | ✅ — verified in Phase 17 smoke (Student B cannot retrieve GROUP_A content) |
 
@@ -61,6 +62,7 @@ ask about, this points to the file(s) that prove it.
 | Landing + MetaMask + role display | [`frontend/index.html`](../frontend/index.html) | ✅ |
 | Student dashboard (chat, feed, ack) | [`frontend/student.html`](../frontend/student.html) | ✅ — sends real `acknowledge()` tx via MetaMask |
 | Professor dashboard (publish, register, browse) | [`frontend/professor.html`](../frontend/professor.html) | ✅ — sends real `publish()` and `register()` txs via MetaMask |
+| On-chain history + block-explorer links | [`frontend/assets/js/explorer.js`](../frontend/assets/js/explorer.js), `GET /api/config` | ✅ — tx hashes shown for publish/register/ack + in announcement & ack-tracker history; clickable "View on explorer" links when `EXPLORER_TX_BASE_URL` is configured. Hardhat Local has no public explorer, so the default shows the hash + a note. |
 | Document verifier (drag-and-drop) | [`frontend/verify.html`](../frontend/verify.html) | ✅ — public, no auth |
 | Pure HTML / CSS / JS, no framework | every file in [`frontend/`](../frontend/) | ✅ |
 
@@ -92,18 +94,20 @@ ask about, this points to the file(s) that prove it.
 
 | Extension | Status | Where |
 |---|:--:|---|
-| Hyperledger Besu (4-node QBFT, Docker Compose) | ❌ Not implemented | Architectural plan only — see [`TECHNICAL.md §12.1`](../TECHNICAL.md) |
-| Telegram bot interface | ❌ Not implemented | Plan in [`TECHNICAL.md §12.2`](../TECHNICAL.md) |
+| Telegram assistant + MetaMask wallet verification | ✅ **Implemented** | [`docs/telegram-bot.md`](telegram-bot.md), [`backend/src/telegram/`](../backend/src/telegram/), [`backend/src/routes/telegramLink.ts`](../backend/src/routes/telegramLink.ts). Uses the **same backend REST API** and enforces the **same role/group permissions** as the web app. **Telegram ↔ wallet linking is implemented**: a signed `/link` message binds a Telegram user to their wallet ([`frontend/telegram-link.html`](../frontend/telegram-link.html)). |
 | Voice transcription (Whisper API) | ❌ Not implemented | Plan in [`TECHNICAL.md §12.3`](../TECHNICAL.md) |
 | Automatic PDF parsing | ❌ Not implemented | Plan in [`TECHNICAL.md §12.4`](../TECHNICAL.md) |
-| Analytics dashboard (Chart.js) | ❌ Not implemented | Plan in [`TECHNICAL.md §12.5`](../TECHNICAL.md) |
-| Slither security audit (Module 13) | ❌ Not implemented | Plan in [`TECHNICAL.md §12.6`](../TECHNICAL.md) |
+| Professor Analytics Dashboard | ✅ **Implemented** | Professor dashboard analytics are exposed through `GET /api/analytics/professor` for PROFESSOR/ADMIN users and shown in the professor UI. |
+| Slither smart contract audit procedure and reproduction guide | ⚠️ **Documented / pending execution if Slither is installed** | [`docs/slither-audit.md`](slither-audit.md). Slither was not available locally, so the scan was **not executed** and no findings or clean-scan result are claimed; exact install/run/reproduction steps are documented. |
 
-> **Honest disclosure:** the architectural sections in `TECHNICAL.md §12`
-> describe how each bonus would slot in without disturbing the core
-> system, but no Solidity / backend / frontend code for them lives in
-> this repo. They are listed here so the prof can quickly see what is
-> claimed vs. only designed.
+> **Honest disclosure:** the **Telegram bot (+ wallet linking)** is implemented
+> and lives in this repo (`backend/src/telegram/`,
+> `backend/src/routes/telegramLink.ts`, `frontend/telegram-link.html`). The
+> final demo runs on **Hardhat Local only** (chain ID `31337`).
+> Voice transcription and automatic PDF parsing remain **design-only**:
+> the architectural sections in `TECHNICAL.md §12` describe how they would
+> slot in, but no code for them lives in this repo. The Slither bonus is
+> documented as an audit procedure because Slither was not installed locally.
 
 ---
 
@@ -121,7 +125,6 @@ quick guide for the oral defense.
 | **M11** — Test patterns with viem | `contracts/test/*.test.ts` (55 tests) |
 | **M12** — DApp development | Frontend pages + MetaMask flow |
 | **M14** — Off-chain storage | URI + content-hash binding in `AnnouncementLog` and `DocumentRegistry` |
-| **M17** — Enterprise/permissioned blockchain | Bonus only (Besu plan in TECHNICAL.md) |
 
 ---
 

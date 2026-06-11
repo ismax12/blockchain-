@@ -2,6 +2,11 @@
 // no embeddings yet. Phase 12 will plug a retriever on top.
 
 import type { IndexedChunk, IndexStats, SourceType } from "./types.js";
+import {
+  isEmbeddingsConfigured,
+  isEmbeddingsHealthy,
+  getEmbeddingModelName,
+} from "./embeddings.js";
 
 const chunks = new Map<string, IndexedChunk>();
 let lastIndexedAt: string | null = null;
@@ -41,10 +46,12 @@ export function stats(): IndexStats {
   const byType: Record<SourceType, number> = { announcement: 0, document: 0 };
   const byGroup: Record<string, number> = {};
   let revokedCount = 0;
+  let embeddedChunks = 0;
   for (const c of chunks.values()) {
     byType[c.sourceType]++;
     byGroup[c.groupId] = (byGroup[c.groupId] ?? 0) + 1;
     if (c.revoked) revokedCount++;
+    if (c.embedding && c.embedding.length > 0) embeddedChunks++;
   }
   return {
     totalChunks: chunks.size,
@@ -52,5 +59,9 @@ export function stats(): IndexStats {
     byGroup,
     revokedCount,
     lastIndexedAt,
+    embeddingsEnabled: isEmbeddingsConfigured(),
+    embeddingsHealthy: isEmbeddingsHealthy(),
+    embeddingModel: getEmbeddingModelName(),
+    embeddedChunks,
   };
 }

@@ -24,7 +24,8 @@ together. For exhaustive contract APIs and REST tables, see
 ┌────────────────────────────────────────┐    ┌──────────────────────┐
 │       Backend  (Node.js / Express)     │    │  EVM-compatible      │
 │                                        │    │  network             │
-│  routes/                               │    │  (Hardhat / Besu)    │
+│  routes/                               │    │  Hardhat Local       │
+│                                        │    │  (chainId 31337)     │
 │   ├ auth          (SIWE: nonce+verify) │    │                      │
 │   ├ announcements (GET list, POST new) │    │ ┌──────────────────┐ │
 │   ├ documents     (POST register, GET) │◀──▶│ │ RoleManager      │ │
@@ -34,10 +35,11 @@ together. For exhaustive contract APIs and REST tables, see
 │   └ health                             │    │ └──────────────────┘ │
 │                                        │    │                      │
 │  rag/                                  │    │  Solidity ^0.8.24    │
-│   ├ indexer  (rebuilds from chain)     │    │  OZ AccessControl v5 │
-│   ├ retriever (permission-filtered)    │    │                      │
-│   ├ generator (extractive | Ollama)    │    │                      │
-│   └ store     (in-memory chunks)       │    │                      │
+│   ├ indexer    (rebuilds from chain)   │    │  OZ AccessControl v5 │
+│   ├ embeddings (Ollama, optional)      │    │                      │
+│   ├ retriever  (perm-filter→cosine|kw) │    │                      │
+│   ├ generator  (extractive | Ollama)   │    │                      │
+│   └ store      (in-memory chunks)      │    │                      │
 │                                        │    │                      │
 │  chain/                                │    │                      │
 │   ├ client      (viem publicClient)    │    │                      │
@@ -90,7 +92,8 @@ load-bearing design choices:
    backend) are the source of truth for who is allowed to do what.
 2. **Permission filtering happens in the retriever, not the LLM.**
    The chat pipeline drops chunks the caller cannot see *before* any
-   prompt is built, so prompt injection cannot leak cross-group data.
+   embedding lookup or prompt is built, so prompt injection cannot leak
+   cross-group data even with the embedding upgrade.
 3. **Off-chain bodies are pinned by their hash on-chain.** Announcement
    bodies and documents live at a `uri` (IPFS / HTTPS); the chain stores
    only their `keccak256` (announcements) or `sha256` (documents). The
@@ -183,5 +186,54 @@ edit; the rest of the system follows.
 | Backend API  | `backend/src/routes/*.ts`                  |
 | Backend RAG  | `backend/src/rag/*.ts`                     |
 | Backend chain| `backend/src/chain/{client,contracts,abi}.ts` |
+| Telegram bot | `backend/src/telegram/{bot,commands,demoIdentity}.ts` (demo) |
 | Frontend     | `frontend/{index,student,professor,verify}.html` + `frontend/assets/{js,css}/*` |
 | Smoke tests  | `backend/scripts/phase17-smoke.mjs`        |
+
+## RAG retrieval pipeline (with Phase-19 embeddings upgrade)
+
+```
+                ┌─────────────────────────┐
+   question ──▶ │ retriever.retrieve()    │
+                └──┬──────────────────────┘
+                   │ 1. permission filter (revoked, role, group)
+                   ▼
+                ┌─────────────────────────┐
+                │  visible chunks (set V) │
+                └──┬──────────────────────┘
+                   │ 2. is EMBEDDING_PROVIDER set AND can we embed the question?
+                   │
+              ┌────▼────┐                        ┌──────────┐
+              │  YES    │                        │   NO     │
+              └────┬────┘                        └────┬─────┘
+                   │                                  │
+                   │ for each c ∈ V:                  │ for each c ∈ V:
+                   │   if c.embedding:                │   keywordScore(c, tokens)
+                   │     cosineSimilarity(qEmb, c)    │
+                   │   else:                          │
+                   │     keywordFallback(c)·0.5       │
+                   │                                  │
+                   ▼                                  ▼
+            sort by score, drop<threshold,   sort by score, drop=0,
+            top-K, tie-break recency         top-K, tie-break recency
+                   │                                  │
+                   └────────────────┬─────────────────┘
+                                    ▼
+                         ┌───────────────────┐
+                         │  generator()      │
+                         │   - extractive    │
+                         │   - or Ollama LLM │
+                         └─────────┬─────────┘
+                                   ▼
+                          { answer, citations[] }
+```
+
+**Cosine threshold:** `0.3` (chunks below are treated as irrelevant).
+**Keyword fallback dampening:** `×0.5` so cosine-matched chunks always
+outrank keyword-rescued ones in the mixed case.
+
+**Embeddings provider:** Ollama via `POST ${OLLAMA_HOST}/api/embeddings`
+with `model = ${EMBEDDING_MODEL}` (default `nomic-embed-text`). Query
+text is prefixed with `search_query:` and chunk text with
+`search_document:` per the nomic-embed-text convention. Network failures
+are cached for 60 s so a down Ollama doesn't get hammered.

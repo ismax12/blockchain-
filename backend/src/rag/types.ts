@@ -18,6 +18,8 @@ export interface IndexedChunk {
   metadata: Record<string, unknown>;
   /** Only meaningful for announcements; documents are not revoked. */
   revoked?: boolean;
+  /** Vector embedding of `text` (Phase 18). Undefined if embeddings disabled or Ollama unreachable. */
+  embedding?: number[];
 }
 
 export interface IndexStats {
@@ -26,4 +28,12 @@ export interface IndexStats {
   byGroup: Record<string, number>;
   revokedCount: number;
   lastIndexedAt: string | null;
+  /** True when EMBEDDING_PROVIDER is configured (regardless of reachability). */
+  embeddingsEnabled: boolean;
+  /** Last known reachability of the embedder; null = not yet attempted. */
+  embeddingsHealthy: boolean | null;
+  /** Embedding model name (e.g. "nomic-embed-text"). */
+  embeddingModel: string;
+  /** Number of stored chunks that successfully obtained an embedding. */
+  embeddedChunks: number;
 }

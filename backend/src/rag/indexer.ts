@@ -21,6 +21,11 @@ import type { ContractAddresses } from "../chain/contracts.js";
 import { logger } from "../services/logger.js";
 
 import * as store from "./store.js";
+import { embedDocument } from "./embeddings.js";
+import {
+  resolveAnnouncementPayload,
+  type AnnouncementPayload,
+} from "./contentResolver.js";
 import type { IndexedChunk, IndexStats } from "./types.js";
 
 const ZERO_BYTES32 =
@@ -49,19 +54,35 @@ interface DocumentOnChain {
 // Text rendering
 // ─────────────────────────────────────────────────────────────────────────
 
-function announcementText(a: AnnouncementOnChain): string {
+function announcementText(
+  a: AnnouncementOnChain,
+  payload?: AnnouncementPayload | null
+): string {
   const groupLabel =
     a.groupId === ZERO_BYTES32 ? "BROADCAST" : a.groupId.slice(0, 12) + "…";
   const status = a.revoked ? " [REVOKED]" : "";
-  return [
+  const lines: string[] = [];
+  // Real off-chain content first — this is what the LLM / keyword scorer
+  // actually wants to read. Metadata follows for traceability.
+  if (payload) {
+    if (typeof payload.title === "string" && payload.title.length > 0) {
+      lines.push(`Title: ${payload.title}`);
+    }
+    if (typeof payload.body === "string" && payload.body.length > 0) {
+      lines.push(`Body: ${payload.body}`);
+    }
+    if (lines.length > 0) lines.push("");
+  }
+  lines.push(
     `Announcement #${a.id.toString()}${status}`,
     `Group: ${groupLabel}`,
     `Author: ${a.author}`,
     `Category: ${a.category}`,
     `Content hash: ${a.contentHash}`,
     `URI: ${a.uri}`,
-    `Published at: ${new Date(Number(a.timestamp) * 1000).toISOString()}`,
-  ].join("\n");
+    `Published at: ${new Date(Number(a.timestamp) * 1000).toISOString()}`
+  );
+  return lines.join("\n");
 }
 
 function documentText(d: DocumentOnChain): string {
@@ -99,11 +120,16 @@ export async function indexAnnouncement(
     return null;
   }
 
+  // Try to resolve the off-chain body locally; the resolver verifies the
+  // file's keccak256 against the on-chain contentHash and ignores tampered
+  // files. If resolution returns null we fall back to metadata-only text.
+  const payload = resolveAnnouncementPayload(ann.contentHash, ann.uri);
+
   const chunk: IndexedChunk = {
     id: `announcement:${id.toString()}`,
     sourceType: "announcement",
     sourceId: id.toString(),
-    text: announcementText(ann),
+    text: announcementText(ann, payload),
     groupId: ann.groupId,
     uri: ann.uri,
     timestamp: Number(ann.timestamp),
@@ -112,8 +138,13 @@ export async function indexAnnouncement(
       contentHash: ann.contentHash,
       author: ann.author,
       category: ann.category,
+      ...(payload?.title ? { title: payload.title } : {}),
+      hasBody: payload?.body ? true : false,
     },
   };
+  // Best-effort embedding; null when EMBEDDING_PROVIDER is unset or Ollama is down.
+  const emb = await embedDocument(chunk.text);
+  if (emb) chunk.embedding = emb;
   store.add(chunk);
   return chunk;
 }
@@ -152,6 +183,8 @@ export async function indexDocument(
       sha256Hash: doc.sha256Hash,
     },
   };
+  const emb = await embedDocument(chunk.text);
+  if (emb) chunk.embedding = emb;
   store.add(chunk);
   return chunk;
 }
@@ -205,9 +238,12 @@ export async function rebuildIndex(
 
   store.markIndexed();
   const s = store.stats();
+  const embStatus = s.embeddingsEnabled
+    ? `embedded=${s.embeddedChunks}/${s.totalChunks} via ${s.embeddingModel}`
+    : "embeddings disabled (keyword retrieval only)";
   logger.info(
     `indexer: indexed ${s.totalChunks} chunks ` +
-      `(announcements=${s.byType.announcement}, documents=${s.byType.document}, revoked=${s.revokedCount})`
+      `(announcements=${s.byType.announcement}, documents=${s.byType.document}, revoked=${s.revokedCount}; ${embStatus})`
   );
   return s;
 }

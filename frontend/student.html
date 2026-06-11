@@ -3,30 +3,47 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Student dashboard · Decentralised Academic Assistant</title>
+    <title>Student Dashboard | Academic Blockchain</title>
     <link rel="stylesheet" href="assets/css/style.css" />
   </head>
   <body>
-    <header class="hero">
-      <h1>Student dashboard</h1>
-      <p class="subtitle">Verified announcements, AI assistant, and on-chain acknowledgments.</p>
-      <nav class="topnav">
-        <a class="link" href="index.html">← Home</a>
-        <button id="logout-btn" class="link as-button">Log out</button>
-      </nav>
+    <nav class="app-nav" aria-label="Primary navigation">
+      <a class="app-brand" href="index.html">Academic Blockchain</a>
+      <div class="app-nav-links">
+        <a href="index.html">Home</a>
+        <a class="active" aria-current="page" href="student.html">Student</a>
+        <a href="professor.html">Professor</a>
+        <a href="verify.html">Verifier</a>
+        <a href="telegram-link.html">Telegram</a>
+        <button id="logout-btn" class="link as-button nav-logout">Log out</button>
+      </div>
+    </nav>
+
+    <header class="page-header">
+      <div class="page-header-container">
+        <p class="page-kicker">Student Workspace</p>
+        <h1>Student Dashboard</h1>
+        <p class="subtitle">
+          View announcements, ask the assistant, and acknowledge on-chain.
+        </p>
+      </div>
     </header>
 
-    <main>
-      <!-- Shown when no session in localStorage -->
-      <section id="not-signed-in" class="card" hidden>
-        <h2>Please sign in first</h2>
-        <p>You need an active wallet session to view this page.</p>
-        <p><a class="primary as-link" href="index.html">Go to home and connect MetaMask →</a></p>
+    <main class="dashboard-container">
+      <section id="not-signed-in" class="cta-card" hidden>
+        <p class="hero-badge">Wallet Required</p>
+        <h2>Connect Your Wallet</h2>
+        <p>
+          Connect your student wallet to view your group announcements and use
+          the AI assistant.
+        </p>
+        <p class="hint">Uses Sign-In-With-Ethereum. No transaction or gas fee.</p>
+        <a class="primary as-link" href="index.html">Connect on Home</a>
       </section>
 
       <div id="page-content" hidden>
-        <section class="card">
-          <h2>Your session</h2>
+        <section class="card session-bar">
+          <h2>Your Session</h2>
           <dl class="kv">
             <dt>Address</dt><dd id="addr"></dd>
             <dt>Role</dt><dd id="role"></dd>
@@ -35,11 +52,11 @@
           <p id="role-warning" class="status error" hidden></p>
         </section>
 
-        <section class="card">
-          <h2>Ask the assistant</h2>
+        <section class="card assistant-card">
+          <h2>AI Assistant</h2>
           <p class="hint">
             Answers are derived only from indexed on-chain announcements and
-            documents you are allowed to see. Press Ctrl/⌘+Enter to send.
+            documents you are allowed to see. Press Ctrl/Cmd+Enter to send.
           </p>
           <textarea id="chat-input" rows="3" placeholder="What is due this week?"></textarea>
           <div class="row">
@@ -49,8 +66,8 @@
         </section>
 
         <section class="card">
-          <h2>Announcements visible to you</h2>
-          <p id="feed-status" class="hint">Loading…</p>
+          <h2>Announcements Visible to You</h2>
+          <p id="feed-status" class="hint">Loading...</p>
           <ul id="feed-list" class="feed-list"></ul>
         </section>
       </div>

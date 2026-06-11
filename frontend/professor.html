@@ -3,114 +3,158 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Professor dashboard · Decentralised Academic Assistant</title>
+    <title>Professor Dashboard | Academic Blockchain</title>
     <link rel="stylesheet" href="assets/css/style.css" />
   </head>
   <body>
-    <header class="hero">
-      <h1>Professor dashboard</h1>
-      <p class="subtitle">Publish announcements, register documents, and review what's live on-chain.</p>
-      <nav class="topnav">
-        <a class="link" href="index.html">← Home</a>
-        <button id="logout-btn" class="link as-button">Log out</button>
-      </nav>
+    <nav class="app-nav" aria-label="Primary navigation">
+      <a class="app-brand" href="index.html">Academic Blockchain</a>
+      <div class="app-nav-links">
+        <a href="index.html">Home</a>
+        <a href="student.html">Student</a>
+        <a class="active" aria-current="page" href="professor.html">Professor</a>
+        <a href="verify.html">Verifier</a>
+        <a href="telegram-link.html">Telegram</a>
+        <button id="logout-btn" class="link as-button nav-logout">Log out</button>
+      </div>
+    </nav>
+
+    <header class="page-header">
+      <div class="page-header-container">
+        <p class="page-kicker">Faculty Console</p>
+        <h1>Professor Dashboard</h1>
+        <p class="subtitle">
+          Publish announcements, register documents, and track acknowledgments.
+        </p>
+      </div>
     </header>
 
-    <main>
-      <!-- Shown when no session in localStorage -->
-      <section id="not-signed-in" class="card" hidden>
-        <h2>Please sign in first</h2>
-        <p>You need an active wallet session to view this page.</p>
-        <p><a class="primary as-link" href="index.html">Go to home and connect MetaMask →</a></p>
+    <main class="dashboard-container">
+      <section id="not-signed-in" class="cta-card" hidden>
+        <p class="hero-badge">Wallet Required</p>
+        <h2>Connect Your Wallet</h2>
+        <p>
+          Connect your professor wallet to publish announcements and register
+          academic documents.
+        </p>
+        <p class="hint">Uses Sign-In-With-Ethereum. No transaction or gas fee.</p>
+        <a class="primary as-link" href="index.html">Connect on Home</a>
       </section>
 
       <div id="page-content" hidden>
-        <section class="card">
-          <h2>Your session</h2>
-          <dl class="kv">
-            <dt>Address</dt><dd id="addr"></dd>
-            <dt>Role</dt><dd id="role"></dd>
-            <dt>Group</dt><dd id="group"></dd>
-          </dl>
+        <section class="card session-bar">
+          <div class="session-summary">
+            <div><span class="session-label">Address</span><span class="session-mono" id="addr"></span></div>
+            <div><span class="session-label">Role</span><span id="role"></span></div>
+            <div><span class="session-label">Group</span><span id="group"></span></div>
+          </div>
           <p id="role-warning" class="status error" hidden></p>
         </section>
 
         <section class="card">
-          <h2>Publish announcement</h2>
-          <p class="hint">
-            The backend hashes a canonical JSON of your form into the on-chain
-            <code>contentHash</code>; you sign the <code>publish()</code>
-            transaction in MetaMask and pay the gas yourself.
-          </p>
-          <form id="publish-form" class="form-grid">
-            <label>
-              <span>Title</span>
-              <input type="text" name="title" required placeholder="Midterm rescheduled" />
-            </label>
-            <label>
-              <span>Body</span>
-              <textarea name="body" rows="3" required
-                placeholder="The midterm has been moved to next Wednesday at 2 PM."></textarea>
-            </label>
-            <label>
-              <span>Group — type a name (e.g. GROUP_A) or paste 0x…; leave empty for broadcast</span>
-              <input type="text" name="group" placeholder="GROUP_A" />
-            </label>
-            <label>
-              <span>Category</span>
-              <input type="text" name="category" value="GENERAL" />
-            </label>
-            <label>
-              <span>URI (optional — defaults to <code>local://announcement/&lt;hash&gt;</code>)</span>
-              <input type="text" name="uri" placeholder="ipfs://Qm.../midterm.json" />
-            </label>
-            <div class="row">
-              <button type="submit" class="primary">Publish</button>
-            </div>
-          </form>
-          <p id="publish-status" class="status"></p>
-          <pre id="publish-tx" class="tx-output" hidden></pre>
+          <h2>
+            Analytics Overview
+            <button id="refresh-analytics" class="link as-button">Refresh analytics</button>
+          </h2>
+          <p id="analytics-status" class="hint">Loading...</p>
+          <div id="analytics-stats" class="analytics-stats"></div>
+          <div id="analytics-table-wrap"></div>
         </section>
 
-        <section class="card">
-          <h2>Register document</h2>
-          <p class="hint">
-            SHA-256 is computed in your browser (no file ever leaves your machine);
-            only the hash + title + URI are recorded on-chain via
-            <code>register()</code>.
-          </p>
-          <form id="document-form" class="form-grid">
-            <label>
-              <span>Title</span>
-              <input type="text" name="title" required placeholder="CS-401 Syllabus v2" />
-            </label>
-            <label>
-              <span>URI</span>
-              <input type="text" name="uri" required placeholder="ipfs://Qm.../syllabus.pdf" />
-            </label>
-            <label>
-              <span>File (optional — computes SHA-256 in this browser)</span>
-              <input type="file" name="file" />
-            </label>
-            <label>
-              <span>… or paste an existing SHA-256 hash (0x…)</span>
-              <input type="text" name="sha256" placeholder="0x…" />
-            </label>
-            <div class="row">
-              <button type="submit" class="primary">Register</button>
-            </div>
-          </form>
-          <p id="document-status" class="status"></p>
-          <pre id="document-tx" class="tx-output" hidden></pre>
-        </section>
+        <div class="dashboard-grid">
+          <section class="card">
+            <h2>Publish Announcement</h2>
+            <form id="publish-form" class="form-grid">
+              <label>
+                <span>Title *</span>
+                <input type="text" name="title" required placeholder="Midterm rescheduled" />
+              </label>
+              <label>
+                <span>Body *</span>
+                <textarea
+                  name="body"
+                  rows="3"
+                  required
+                  placeholder="The midterm has been moved to next Wednesday at 2 PM."
+                ></textarea>
+              </label>
+              <label>
+                <span>Target Group</span>
+                <select name="group">
+                  <option value="" selected>Broadcast / All students</option>
+                  <option value="GROUP_A">GROUP_A</option>
+                  <option value="GROUP_B">GROUP_B</option>
+                </select>
+              </label>
+              <label>
+                <span>Category</span>
+                <select name="category">
+                  <option value="GENERAL">General</option>
+                  <option value="EXAM">Exam</option>
+                  <option value="DOCUMENT">Document</option>
+                  <option value="URGENT">Urgent</option>
+                </select>
+              </label>
+              <details class="advanced-options">
+                <summary>Advanced options</summary>
+                <label>
+                  <span>URI (optional)</span>
+                  <input type="text" name="uri" placeholder="ipfs://Qm.../midterm.json" />
+                  <small>Defaults to local://announcement/&lt;hash&gt;</small>
+                </label>
+              </details>
+              <div class="row">
+                <button type="submit" class="primary">Publish</button>
+              </div>
+            </form>
+            <p id="publish-status" class="status"></p>
+            <div id="publish-result" class="result-box" hidden></div>
+          </section>
+
+          <section class="card">
+            <h2>Register Document</h2>
+            <form id="document-form" class="form-grid">
+              <label>
+                <span>Title *</span>
+                <input type="text" name="title" required placeholder="CS-401 Syllabus v2" />
+              </label>
+              <label>
+                <span>URI *</span>
+                <input type="text" name="uri" required placeholder="ipfs://Qm.../syllabus.pdf" />
+              </label>
+              <label>
+                <span>File (compute hash)</span>
+                <input type="file" name="file" />
+              </label>
+              <label>
+                <span>Or paste hash (0x...)</span>
+                <input type="text" name="sha256" placeholder="0x..." />
+              </label>
+              <div class="row">
+                <button type="submit" class="primary">Register</button>
+              </div>
+            </form>
+            <p id="document-status" class="status"></p>
+            <div id="document-result" class="result-box" hidden></div>
+          </section>
+        </div>
 
         <section class="card">
           <h2>
-            All announcements
-            <button id="refresh-feed" class="link as-button">↻ Refresh</button>
+            All Announcements
+            <button id="refresh-feed" class="link as-button">Refresh</button>
           </h2>
-          <p id="feed-status" class="hint">Loading…</p>
+          <p id="feed-status" class="hint">Loading...</p>
           <ul id="feed-list" class="feed-list"></ul>
+        </section>
+
+        <section class="card">
+          <h2>Acknowledgment Tracker</h2>
+          <p id="ack-tracker-status" class="hint">
+            Select an announcement and click <em>View acknowledgments</em> to
+            see proof of receipt.
+          </p>
+          <div id="ack-tracker-output"></div>
         </section>
       </div>
     </main>

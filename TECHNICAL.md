@@ -48,7 +48,7 @@ A three-layer system:
 ┌────────────────────────────────────────┐  ┌────────────────────┐
 │         Node.js / Express API          │  │   EVM-compatible   │
 │   ┌──────────────┐  ┌──────────────┐   │  │     network        │
-│   │ Chain client │  │  RAG / LLM   │   │  │  (Hardhat / Besu)  │
+│   │ Chain client │  │  RAG / LLM   │   │  │   (Hardhat Local)  │
 │   │   (viem)     │  │   pipeline   │   │  │                    │
 │   └──────┬───────┘  └──────┬───────┘   │  │   ┌────────────┐   │
 │          │                 │           │  │   │ 4 Solidity │   │
@@ -262,6 +262,17 @@ Authentication: **SIWE** (EIP-4361). Client signs a nonce; server returns a JWT-
 | POST   | `/api/auth/verify`         | public     | Verifies SIWE signature, sets session cookie     |
 | POST   | `/api/document/verify`     | All        | multipart/form upload → SHA-256 → on-chain check |
 | GET    | `/api/health`              | public     | RPC + LLM probe                                  |
+| GET    | `/api/config`              | public     | Non-secret client config: `chainId` + `explorerTxBaseUrl` |
+
+**On-chain history & explorer links.** The announcement list and the
+acknowledgment-tracker responses are enriched (best-effort) with the
+`transactionHash` of the originating `publish()` / `acknowledge()` call, read
+from `AnnouncementPublished` / `AcknowledgmentRecorded` event logs; if a hash
+can't be recovered the UI shows "Transaction hash unavailable" rather than
+breaking. The frontend turns hashes into clickable **"View on explorer"** links
+only when `EXPLORER_TX_BASE_URL` is configured (exposed via `GET /api/config`);
+on a local Hardhat chain — which has no public explorer — it shows the hash plus
+a short note instead. No secrets are exposed by `/api/config`.
 
 ### 4.3 Chain interaction
 
@@ -416,11 +427,9 @@ cd ../backend && npm run dev
 cd ../frontend && npx serve .
 ```
 
-### Hyperledger Besu (optional extension)
+### Blockchain network
 
-- 4-node IBFT 2.0 network via `besu` + `genesis.json`.
-- Same contracts; only `RPC_URL` and `CHAIN_ID` change.
-- Useful for the "private/permissioned" demo narrative.
+Final demo network: Hardhat Local, RPC `http://127.0.0.1:8545`, chainId `31337`.
 
 ---
 
@@ -459,31 +468,24 @@ Coverage target: ≥85% on contracts, ≥70% on backend.
 | M9 — Events & indexing              | Backend event indexer                  |
 | M12 — DApp development              | Frontend + MetaMask flow               |
 | M14 — Off-chain storage             | IPFS / HTTPS URIs + hash binding       |
-| M17 — Enterprise / permissioned     | Optional Besu deployment               |
 
 ---
 
 ## 12. Optional Extensions (+5 points each)
 
-The course brief lists six optional extensions, each worth +5 bonus points. Below is how each one plugs into the architecture above without disturbing the core system.
+The course brief lists optional extensions, each worth +5 bonus points. The
+final bonus scope includes the Telegram bot, Professor Analytics Dashboard, and
+the Slither audit procedure. Voice transcription and automatic PDF parsing are
+design-only.
 
-### 12.1 Hyperledger Besu private network
+### 12.1 Telegram bot interface — ✅ implemented
 
-- **4-node QBFT** network (as required by the brief) defined in `besu/genesis.json` and `besu/nodes/*/config.toml`.
-- Spun up via **Docker Compose** (`docker-compose.yml`) — the brief specifies this delivery format.
-- Permissioned node list — only university-operated nodes can validate.
-- Same Solidity contracts; only `RPC_URL`, `CHAIN_ID`, and gas pricing change in the backend `.env`.
-- Demonstrates the "private/permissioned blockchain" narrative (Module 17) more credibly than a public testnet.
+- Bonus interface in [`backend/src/telegram/`](../backend/src/telegram/) (bot, command handlers, API client).
+- Re-uses the existing backend REST API (`/api/chat`, `/api/announcements`, etc.) — **no new backend logic**, and it enforces the **same role/group permissions** as the web app.
+- **Telegram ↔ wallet linking is implemented**: a one-time signed `/link` message binds a Telegram user to their wallet ([`backend/src/routes/telegramLink.ts`](../backend/src/routes/telegramLink.ts), [`frontend/telegram-link.html`](../frontend/telegram-link.html)). A linked user then receives a normal backend session with their on-chain role/group.
+- See [`docs/telegram-bot.md`](../docs/telegram-bot.md) for setup and scope.
 
-### 12.2 Telegram bot interface
-
-- Second frontend in `bots/telegram/`, using `node-telegram-bot-api` or `grammy`.
-- Re-uses the existing `/chat` and `/announcements` REST endpoints — no new backend logic.
-- Auth: students bind their Telegram ID to their wallet via a one-time signed message (`/link <signature>`).
-- Pushes new announcements as Telegram messages with an inline "Acknowledge" button that triggers a deep link back to the web DApp for MetaMask signing.
-- Useful for students who live in Telegram and rarely open the web UI.
-
-### 12.3 Voice message transcription & analysis
+### 12.2 Voice message transcription & analysis
 
 - New endpoint `POST /api/chat/voice` accepting `multipart/form-data` audio (webm/ogg/mp3).
 - Pipeline: audio → **Whisper API** (OpenAI's hosted Whisper, as named in the brief; `whisper.cpp` acceptable as local fallback) → transcript → existing `POST /api/chat` flow → answer.
@@ -491,7 +493,7 @@ The course brief lists six optional extensions, each worth +5 bonus points. Belo
 - Frontend: a "hold to talk" mic button on `student.html` using `MediaRecorder`.
 - Privacy note: audio is never persisted; only the transcript hits the RAG pipeline.
 
-### 12.4 Automatic PDF parsing & analysis
+### 12.3 Automatic PDF parsing & analysis
 
 - Backend service `services/pdf.ts` using `pdf-parse` (text) + `pdfjs-dist` (layout) + optionally `tesseract.js` for scanned PDFs (OCR fallback).
 - Triggered automatically when a professor uploads a PDF in `POST /documents`:
@@ -500,7 +502,7 @@ The course brief lists six optional extensions, each worth +5 bonus points. Belo
   3. LLM-generated structured summary (key dates, deadlines, grade weights) stored alongside.
 - Students can then ask: *"What's the grading scheme in the syllabus PDF?"* and get cited page-level answers.
 
-### 12.5 Analytics dashboard (Chart.js)
+### 12.4 Analytics dashboard (Chart.js)
 
 - New page `analytics.html`, professor/admin only.
 - Pulls aggregated data from a backend endpoint `GET /analytics/summary` that reads chain events:
@@ -511,7 +513,7 @@ The course brief lists six optional extensions, each worth +5 bonus points. Belo
 - All numbers traceable back to on-chain events — no off-chain "trust me" stats.
 - Caches aggregations in the indexer's SQLite to avoid re-scanning the chain on every load.
 
-### 12.6 Slither security audit (Module 13)
+### 12.5 Slither security audit (Module 13)
 
 - Add `slither-analyzer` as a dev dependency (Python via `pipx`) and a `npm run audit:contracts` script.
 - CI workflow `.github/workflows/slither.yml` runs Slither on every PR touching `contracts/`.
@@ -519,16 +521,14 @@ The course brief lists six optional extensions, each worth +5 bonus points. Belo
 - Deliverable: a `docs/audit-report.md` summarising findings, with each issue marked *fixed*, *acknowledged*, or *false-positive* with justification.
 - Pairs well with `solhint` for style and `hardhat-gas-reporter` for cost tracking.
 
-### 12.7 Suggested implementation order
+### 12.6 Suggested implementation order
 
-If aiming for multiple bonuses, do them in this order — each one builds on the previous:
+Already implemented: **Telegram bot (+ wallet linking)**. For the remaining four, this is a sensible build order — each one builds on the previous:
 
 1. **Slither** — cheapest, hardens the core contracts before anything else is built on top.
 2. **PDF parsing** — extends the existing document flow, reuses the RAG pipeline.
 3. **Analytics** — pure read-side, no new write paths, low risk.
-4. **Telegram bot** — reuses the REST API, no chain changes.
-5. **Voice** — adds a new pipeline step but stays off-chain.
-6. **Besu** — biggest infra lift; do last so contract changes are stable.
+4. **Voice** — adds a new pipeline step but stays off-chain.
 
 ---
 
@@ -537,7 +537,7 @@ If aiming for multiple bonuses, do them in this order — each one builds on the
 - Token economics / payments.
 - Cross-chain bridging.
 - Mobile native apps.
-- Full L2 scaling — local dev chain or Besu is sufficient for grading.
+- Full L2 scaling — the local Hardhat dev chain is sufficient for grading.
 
 ---
 

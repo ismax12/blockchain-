@@ -173,6 +173,13 @@ export const DOCUMENT_REGISTRY_ABI = [
     }],
   },
   {
+    type: "function",
+    name: "totalDocuments",
+    stateMutability: "view",
+    inputs: [],
+    outputs: [{ type: "uint256" }],
+  },
+  {
     type: "event",
     name: "DocumentRegistered",
     inputs: [
@@ -205,5 +212,38 @@ export const ACKNOWLEDGMENT_LOG_ABI = [
       { name: "student",        type: "address" },
     ],
     outputs: [{ type: "bool" }],
+  },
+  {
+    type: "function",
+    name: "listForAnnouncement",
+    stateMutability: "view",
+    inputs: [{ name: "announcementId", type: "uint256" }],
+    outputs: [
+      {
+        type: "tuple[]",
+        components: [
+          { name: "announcementId", type: "uint256" },
+          { name: "student",        type: "address" },
+          { name: "timestamp",      type: "uint64"  },
+          { name: "signature",      type: "bytes"   },
+        ],
+      },
+    ],
+  },
+  {
+    type: "function",
+    name: "totalAcknowledgments",
+    stateMutability: "view",
+    inputs: [],
+    outputs: [{ type: "uint256" }],
+  },
+  {
+    type: "event",
+    name: "AcknowledgmentRecorded",
+    inputs: [
+      { name: "announcementId", type: "uint256", indexed: true  },
+      { name: "student",        type: "address", indexed: true  },
+      { name: "timestamp",      type: "uint64",  indexed: false },
+    ],
   },
 ] as const;

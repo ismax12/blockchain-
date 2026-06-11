@@ -87,6 +87,32 @@ and exits with code 0 on PASS, code 1 on any failure.
 
 ---
 
+## RAG embeddings upgrade (Phase 19) — additional smoke
+
+Phase 19 added optional vector retrieval over Ollama embeddings without
+changing the on-chain or REST contract. Re-running the full Phase 17
+suite after the upgrade still shows **26 / 26 PASS**, and a dedicated
+[`backend/scripts/rag-upgrade-test.mjs`](../backend/scripts/rag-upgrade-test.mjs)
+covers the three operating modes:
+
+| Mode | Boot log | `/api/chat/status` | Retriever path |
+|---|---|---|---|
+| `EMBEDDING_PROVIDER=` *(unset, default)* | `embeddings disabled (keyword retrieval only)` | `embeddingsEnabled:false`, `embeddedChunks:0` | keyword (Phase 12 behavior) |
+| `EMBEDDING_PROVIDER=ollama` + Ollama **down** | one warning at boot, no per-call spam | `embeddingsEnabled:true`, `embeddingsHealthy:false`, `embeddedChunks:0` | keyword fallback, retriever stays responsive |
+| `EMBEDDING_PROVIDER=ollama` + Ollama **up** with `nomic-embed-text` pulled | `embedded=N/N via nomic-embed-text` | `embeddingsEnabled:true`, `embeddingsHealthy:true`, `embeddedChunks:N` | cosine similarity over chunk embeddings |
+
+Permission filter remains identical in all three modes — `studentB`
+never sees the GROUP_A announcement, regardless of retrieval scheme.
+This was verified live in the configured-but-unreachable case during
+the upgrade smoke.
+
+> **Note** — the third row was *not* exercised in this report because
+> Ollama is not installed on the smoke-test machine. To verify locally:
+> `ollama pull nomic-embed-text && ollama serve`, then
+> `EMBEDDING_PROVIDER=ollama npm run dev` inside `backend/`.
+
+---
+
 ## What was NOT tested headlessly
 
 These belong to a manual browser walk-through (the recorded demo) and were
@@ -96,11 +122,14 @@ exercised in earlier phases / by hand:
   verify page, MetaMask popup choreography on the student/professor pages,
   responsive behavior. The underlying APIs are confirmed green; any
   remaining issue would be cosmetic.
-- The **Ollama path** in the generator. The smoke covered the deterministic
-  *extractive* generator only (`LLM_PROVIDER=` empty in `.env.example`). The
-  Ollama path is a `try/catch`-isolated branch that falls back to extractive
-  on any failure, so toggling it on/off cannot break the demo.
-- **Hyperledger Besu / Telegram / voice / PDF parsing / analytics dashboard / Slither audit** — these are the +5-bonus extensions documented in [TECHNICAL.md §12](../TECHNICAL.md). They are **not implemented** in this submission and were not part of the smoke.
+- The **Ollama path** in the generator and the **embedder reachable**
+  branch of the retriever. The smoke covered the deterministic extractive
+  generator (`LLM_PROVIDER=` empty) and the keyword fallback path of the
+  retriever (with `EMBEDDING_PROVIDER` both empty and set-but-unreachable).
+  Both Ollama paths are `try/catch`-isolated and fall back gracefully on
+  any failure, so toggling them on/off cannot break the demo.
+- **Telegram bot + wallet linking** is an **implemented** bonus extension (it uses the same backend API and role/group permissions). It runs on its own path and was **not part of this Hardhat-local smoke**, which targets the demo execution network. See [docs/telegram-bot.md](telegram-bot.md).
+- **Voice transcription / automatic PDF parsing / analytics dashboard / Slither audit** — the remaining +5-bonus extensions documented in [TECHNICAL.md §12](../TECHNICAL.md). They are **not implemented** and were not part of the smoke.
 
 ---
 

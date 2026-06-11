@@ -3,32 +3,51 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document verifier · Decentralised Academic Assistant</title>
+    <title>Document Verifier | Academic Blockchain</title>
     <link rel="stylesheet" href="assets/css/style.css" />
   </head>
   <body>
-    <header class="hero">
-      <h1>Document verifier</h1>
-      <p class="subtitle">
-        Drop a file. Your browser computes its SHA-256 and checks it against
-        the on-chain registry. No login required.
-      </p>
-      <nav class="topnav">
-        <a class="link" href="index.html">← Home</a>
-      </nav>
+    <nav class="app-nav" aria-label="Primary navigation">
+      <a class="app-brand" href="index.html">Academic Blockchain</a>
+      <div class="app-nav-links">
+        <a href="index.html">Home</a>
+        <a href="student.html">Student</a>
+        <a href="professor.html">Professor</a>
+        <a class="active" aria-current="page" href="verify.html">Verifier</a>
+        <a href="telegram-link.html">Telegram</a>
+      </div>
+    </nav>
+
+    <header class="page-header">
+      <div class="page-header-container">
+        <p class="hero-badge">No login required</p>
+        <h1>Document Verifier</h1>
+        <p class="subtitle">
+          Verify academic documents using their on-chain SHA-256 hash.
+        </p>
+      </div>
     </header>
 
-    <main>
+    <main class="dashboard-container verify-layout">
       <section class="card">
-        <h2>Choose a file</h2>
+        <h2>How Verification Works</h2>
         <p class="hint">
-          Files never leave your machine — only the 32-byte SHA-256 hash is
-          sent to the backend, which performs an on-chain
-          <code>getByHash()</code> lookup.
+          Drop or pick a file below. Your browser computes its SHA-256 hash
+          locally and asks the registry whether that exact hash was recorded
+          on-chain.
         </p>
+        <dl class="kv">
+          <dt>1. Hash</dt><dd>Computed in your browser; the file never leaves your machine.</dd>
+          <dt>2. Lookup</dt><dd>Only the 32-byte hash is sent for an on-chain getByHash() check.</dd>
+          <dt>3. Result</dt><dd>Verified if registered, or not found if altered or unknown.</dd>
+        </dl>
+      </section>
 
+      <section class="card upload-card">
+        <h2>Upload Document</h2>
         <div id="dropzone" class="dropzone">
-          <p class="drop-title">Drag a file here, or pick one:</p>
+          <p class="drop-title">Drop a file here</p>
+          <p class="hint">or choose one from your device</p>
           <input type="file" id="file-input" />
         </div>
 
@@ -37,14 +56,14 @@
         </p>
       </section>
 
-      <section id="result-card" class="card" hidden>
+      <section id="result-card" class="card result-card" hidden>
         <h2 id="result-title">Result</h2>
         <p id="result-status" class="status"></p>
         <dl id="result-meta" class="kv" hidden></dl>
       </section>
     </main>
 
-    <footer><small>Public verification — no login required.</small></footer>
+    <footer><small>Public verification. No wallet is required.</small></footer>
 
     <script src="assets/js/api.js"></script>
     <script src="assets/js/verify.js"></script>

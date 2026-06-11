@@ -3,84 +3,110 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Decentralised Academic Assistant</title>
+    <title>Academic Blockchain</title>
     <link rel="stylesheet" href="assets/css/style.css" />
   </head>
-  <body>
-    <header class="hero">
-      <h1>Decentralised Academic Assistant</h1>
-      <p class="subtitle">
-        Immutable announcements, verifiable documents, and a permission-aware AI assistant.
-      </p>
-    </header>
+  <body class="home-page">
+    <nav class="app-nav" aria-label="Primary navigation">
+      <a class="app-brand" href="index.html">Academic Blockchain</a>
+      <div class="app-nav-links">
+        <a class="active" aria-current="page" href="index.html">Home</a>
+        <a href="student.html">Student</a>
+        <a href="professor.html">Professor</a>
+        <a href="verify.html">Verifier</a>
+        <a href="telegram-link.html">Telegram</a>
+      </div>
+    </nav>
 
-    <main>
-      <section class="card auth-card">
-        <h2>Sign in with your wallet</h2>
-        <p class="hint">
-          We use Sign-In-With-Ethereum (EIP-4361). Your wallet just signs a
-          message — no transaction, no gas.
+    <main class="landing-main">
+      <section class="landing-hero" aria-labelledby="landing-title">
+        <p class="hero-badge">Blockchain Powered</p>
+        <h1 id="landing-title">Academic <span>Blockchain</span></h1>
+        <p class="hero-subtitle">
+          Decentralised academic communication, document verification, and
+          permission-aware AI.
         </p>
 
-        <div id="auth-disconnected">
-          <button id="connect-btn" class="primary">Connect MetaMask</button>
-        </div>
+        <section class="auth-panel" aria-label="Wallet session">
+          <div id="auth-disconnected" class="auth-disconnected">
+            <button id="connect-btn" class="primary">Connect MetaMask</button>
+            <p class="hint">
+              Sign in with Ethereum. No transaction and no gas fee.
+            </p>
+          </div>
 
-        <div id="auth-connected" hidden>
-          <dl class="kv">
-            <dt>Address</dt>
-            <dd id="addr"></dd>
-            <dt>Role</dt>
-            <dd id="role"></dd>
-            <dt>Group</dt>
-            <dd id="group"></dd>
-            <dt>Session expires</dt>
-            <dd id="expires"></dd>
-          </dl>
-          <button id="logout-btn" class="secondary">Log out</button>
-        </div>
+          <div id="auth-connected" class="session-card" hidden>
+            <div class="session-display">
+              <div class="session-field">
+                <label>Wallet</label>
+                <span class="session-value mono" id="addr"></span>
+              </div>
+              <div class="session-field">
+                <label>Role</label>
+                <span class="session-value" id="role"></span>
+              </div>
+              <div class="session-field">
+                <label>Group</label>
+                <span class="session-value" id="group"></span>
+              </div>
+              <div class="session-field">
+                <label>Expires</label>
+                <span class="session-value" id="expires"></span>
+              </div>
+            </div>
+            <button id="logout-btn" class="secondary">Log out</button>
+          </div>
 
-        <p id="status" class="status"></p>
+          <p id="status" class="status"></p>
+        </section>
+
+        <section class="role-grid" aria-label="Choose a workspace">
+          <a class="role-card" href="professor.html">
+            <span class="role-icon" aria-hidden="true">PR</span>
+            <span class="role-title">Professor</span>
+            <span class="role-copy">Publish announcements and manage documents</span>
+          </a>
+          <a class="role-card" href="student.html">
+            <span class="role-icon" aria-hidden="true">ST</span>
+            <span class="role-title">Student</span>
+            <span class="role-copy">View announcements and ask the AI assistant</span>
+          </a>
+          <a class="role-card" href="verify.html">
+            <span class="role-icon" aria-hidden="true">VF</span>
+            <span class="role-title">Verifier</span>
+            <span class="role-copy">Verify academic document hashes</span>
+          </a>
+          <a class="role-card" href="telegram-link.html">
+            <span class="role-icon" aria-hidden="true">TG</span>
+            <span class="role-title">Telegram</span>
+            <span class="role-copy">Link wallet to Telegram assistant</span>
+          </a>
+        </section>
       </section>
 
-      <section class="card backend-card">
-        <h2>Backend status</h2>
-        <dl class="kv">
-          <dt>API</dt>
-          <dd id="api-base">—</dd>
-          <dt>Health</dt>
-          <dd id="api-health">checking…</dd>
-          <dt>Indexed chunks</dt>
-          <dd id="api-rag">sign in to view</dd>
-        </dl>
-      </section>
-
-      <section class="card nav-card">
-        <h2>Navigate</h2>
-        <div class="nav-grid">
-          <a class="nav-item" href="student.html">
-            <h3>Student dashboard</h3>
-            <p>Chat, announcement feed, acknowledgments.</p>
-            <span class="pill">Phase 14</span>
-          </a>
-          <a class="nav-item" href="professor.html">
-            <h3>Professor dashboard</h3>
-            <p>Publish announcements, register documents, track acks.</p>
-            <span class="pill">Phase 15</span>
-          </a>
-          <a class="nav-item" href="verify.html">
-            <h3>Document verifier</h3>
-            <p>Drop a file to check its on-chain hash.</p>
-            <span class="pill">Phase 14</span>
-          </a>
-        </div>
-      </section>
+      <details class="system-status">
+        <summary>System status</summary>
+        <section class="status-collapsed">
+          <div class="status-field">
+            <span class="status-label">API</span>
+            <span class="status-value mono" id="api-base">-</span>
+          </div>
+          <div class="status-field">
+            <span class="status-label">Chain</span>
+            <span class="status-value" id="api-health">checking...</span>
+          </div>
+          <div class="status-field">
+            <span class="status-label">Index</span>
+            <span class="status-value" id="api-rag">sign in to view</span>
+          </div>
+        </section>
+      </details>
     </main>
 
     <footer>
       <small>
-        Coursework project for the Blockchain module. Source-of-truth records
-        live on-chain; this UI is a thin client over the verified ledger.
+        Coursework project. Announcements, documents, and acknowledgments are
+        stored on-chain.
       </small>
     </footer>
 

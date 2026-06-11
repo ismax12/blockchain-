@@ -113,6 +113,7 @@ The AI does not replace the blockchain. It helps users understand and access the
 - Student acknowledgment using wallet signatures
 - Role management for admins, professors, and students
 - Group-based announcement visibility
+- On-chain history with transaction hashes and configurable block-explorer links
 - AI chatbot using RAG
 - Student dashboard
 - Professor dashboard
@@ -211,6 +212,19 @@ In MetaMask, add the local Hardhat network (`http://127.0.0.1:8545`, chainId `31
 | Student A (GROUP_A) | 2         | `0x5de411…365a` |
 | Student B (GROUP_B) | 3         | `0x7c8521…07a6` |
 
+### Block-explorer links
+
+The dashboards display the **transaction hash** for every publish, document
+registration, and acknowledgment, and expose them in the announcement and
+acknowledgment-tracker history. Hardhat Local has **no public block explorer**,
+so by default the UI shows the hash plus a short note ("Local Hardhat chain: no
+public explorer configured."). Set `EXPLORER_TX_BASE_URL` in `backend/.env`
+(served to the frontend via `GET /api/config`) to turn those hashes into
+clickable **"View on explorer"** links — e.g.
+`EXPLORER_TX_BASE_URL=http://localhost:4000/tx/` (Blockscout) or
+`https://sepolia.etherscan.io/tx/` (a public testnet). Links are built as
+`EXPLORER_TX_BASE_URL + txHash`.
+
 ## Demo Flow
 
 A full guided 5–8 minute walkthrough lives in [docs/demo-script.md](docs/demo-script.md). At a glance:
@@ -233,7 +247,15 @@ A full guided 5–8 minute walkthrough lives in [docs/demo-script.md](docs/demo-
 
 End-to-end smoke result (Phase 17): **26 / 26 PASS**, including a real on-chain `acknowledge()` transaction. Full report in [docs/smoke-test-report.md](docs/smoke-test-report.md).
 
-Optional bonuses (Hyperledger Besu, Telegram bot, voice, PDF parsing, analytics, Slither audit) are **not implemented**; their architectural plans live in [TECHNICAL.md §12](TECHNICAL.md).
+Final demo network: Hardhat Local, RPC `http://127.0.0.1:8545`, chainId `31337`.
+
+Optional bonuses — final scope:
+
+- **Telegram assistant with MetaMask wallet verification** — a bonus interface that talks to the **same backend REST API** and enforces the **same role/group permissions** as the web app. Includes **Telegram ↔ wallet linking** (a signed `/link` message binds a Telegram user to their wallet). See [docs/telegram-bot.md](docs/telegram-bot.md).
+- **Professor Analytics Dashboard** — the professor dashboard includes read-only analytics such as announcement count, document count, acknowledgments, and acknowledgment rate. Served by a PROFESSOR/ADMIN-only endpoint (`GET /api/analytics/professor`) that reads existing contract data; STUDENT and unauthenticated requests are rejected.
+- **Slither smart contract audit procedure and reproduction guide** — documented in [docs/slither-audit.md](docs/slither-audit.md). Slither was not available in the local environment, so the scan was documented for reproduction but not executed locally. No findings or clean-scan result are claimed; the document provides exact installation and reproduction commands.
+
+Optional bonuses still **not implemented** (architectural plans only, in [TECHNICAL.md §12](TECHNICAL.md)): voice transcription, automatic PDF parsing.
 
 ## Further Reading
 
@@ -242,3 +264,5 @@ Optional bonuses (Hyperledger Besu, Telegram bot, voice, PDF parsing, analytics,
 - [docs/demo-script.md](docs/demo-script.md) — step-by-step walkthrough for the recorded demo.
 - [docs/smoke-test-report.md](docs/smoke-test-report.md) — Phase 17 end-to-end test results.
 - [docs/submission-checklist.md](docs/submission-checklist.md) — brief-by-brief evidence map.
+- [docs/telegram-bot.md](docs/telegram-bot.md) — demo Telegram bot setup + scope.
+- [docs/slither-audit.md](docs/slither-audit.md) — Slither audit procedure and reproduction guide (scan not executed locally).
